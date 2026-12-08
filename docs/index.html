@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly Jira Status Dashboard</title><link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Weekly Jira Status Dashboard</h1>
+<p class="soft">Sample data platform project, 18 to 25 February 2025. See what moved, what is stuck and who needs a follow-up.</p>
+<div id="filters" class="filters"></div><div id="kpis" class="grid kpis"></div>
+<div class="grid two"><section class="card"><h2>Issues by status</h2><div id="status"></div></section><section class="card"><h2>Issues with no update for over 14 days, by team</h2><div id="stale"></div></section></div>
+<section class="card"><h2>Longest without an update</h2><div class="scroll"><table><thead><tr><th>Issue</th><th>Team</th><th>Status</th><th>Days quiet</th></tr></thead><tbody id="table"></tbody></table></div></section>
+<div class="grid two"><section class="card"><h2>Weekly summary written by the AI agents</h2><p id="evolution"></p><div id="summary" class="pre"></div></section>
+<section class="card"><h2>Follow-up messages written by the AI agents</h2><p class="soft" id="fcount"></p><div id="follow"></div></section></div>
+<footer>The people, teams and issues are made up. The AI text is saved example output from the original project: the agents do not run on this page. Based on <a href="https://github.com/hugozanini/jira-tiger">Jira Tiger by Hugo Zanini</a> (MIT license). This dashboard was added in <a href="https://github.com/Likith2564/jira-tiger">this fork</a>.</footer>
+</main><script src="ui.js"></script><script>
+fetch("data.json").then(r => r.json()).then(d => {
+  $("evolution").textContent = d.evolution; $("summary").textContent = d.summary;
+  filters($("filters"), d.issues, [["team", "Team"], ["status", "Status"], ["workstream", "Workstream"]], x => {
+    const stale = x.filter(i => i.quiet > 14), num = v => String(v);
+    kpis($("kpis"), [["Issues", x.length], ["In progress", x.filter(i => i.status === "In Progress").length], ["Updated this week", x.filter(i => i.quiet <= 7).length], ["Quiet over 14 days", stale.length]]);
+    bars($("status"), group(x, "status"), num); bars($("stale"), group(stale, "team"), num);
+    $("table").replaceChildren(...[...x].sort((a, b) => b.quiet - a.quiet).slice(0, 10).map(i => { const t = el("tr"); t.append(el("td", `${i.key} ${i.title}`), el("td", i.team), el("td", i.status), el("td", i.quiet)); return t; }));
+    const keys = new Set(x.map(i => i.key)), f = d.followups.filter(m => keys.has(m.key));
+    $("fcount").textContent = f.length > 6 ? `Showing 6 of ${f.length}. Filter by team to see others.` : `${f.length} messages`;
+    $("follow").replaceChildren(...f.slice(0, 6).map(m => { const c = el("div", null, "follow"); c.append(el("strong", `${m.key} ${m.title}`), el("div", m.text)); return c; }));
+  });
+}).catch(() => $("kpis").textContent = "The data could not be loaded. Please refresh the page.");
+</script></body></html>

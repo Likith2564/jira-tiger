@@ -1,3 +1,5 @@
+> **Added in this fork:** a [live status dashboard](https://likith2564.github.io/jira-tiger/) built from the example board and saved agent output. The original project is by [Hugo Zanini](https://github.com/hugozanini/jira-tiger).
+
 # 🐅 Jira Tiger
 #### `T`ickets `I`nsights `G`eneration and `E`fficient `R`eporting
 
